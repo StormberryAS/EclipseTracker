@@ -243,14 +243,17 @@ jobs:
             echo "Verified: tag matches versionName."
           fi
 
-          # The licence texts, outside assets/web/: the app's own MIT licence, the Apache License
-          # for the AndroidX and Kotlin libraries, Inter's OFL and THIRD-PARTY.txt, which lists them.
-          for f in Apache-2.0.txt EclipseTracker-MIT.txt Inter-OFL-1.1.txt THIRD-PARTY.txt; do
+          # The licence texts, outside assets/web/: the app's own MIT licence, the third-party
+          # notices from NOTICE, the Apache License for the AndroidX and Kotlin libraries, Inter's OFL
+          # and THIRD-PARTY.txt, which lists them.
+          for f in Apache-2.0.txt EclipseTracker-MIT.txt Inter-OFL-1.1.txt NOTICE.txt THIRD-PARTY.txt; do
             unzip -l "$APK" "assets/licences/$f" > /dev/null || { echo "::error::assets/licences/$f missing from the APK"; exit 1; }
           done
           unzip -p "$APK" assets/licences/EclipseTracker-MIT.txt | cmp -s - ../LICENSE \
             || { echo "::error::assets/licences/EclipseTracker-MIT.txt is not the tagged LICENSE"; exit 1; }
-          echo "Verified: the four licence texts are bundled; the app's own is the tagged LICENSE."
+          unzip -p "$APK" assets/licences/NOTICE.txt | cmp -s - ../NOTICE \
+            || { echo "::error::assets/licences/NOTICE.txt is not the tagged NOTICE"; exit 1; }
+          echo "Verified: the five licence texts are bundled; the app's own is the tagged LICENSE and the notices the tagged NOTICE."
 
           # EVERY web file, byte for byte, against the tagged commit and not against anything the
           # build job wrote. The expected set is the app's include list (WebAssets.INCLUDES minus

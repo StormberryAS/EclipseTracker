@@ -270,8 +270,10 @@ test('2.1.0: the version, the third-party text and the catalogue credit', () => 
   assert.match(gradle, /GeoNames and from Kartverket/);
   assert.match(gradle, /Five Millennium Canons/);
   assert.doesNotMatch(gradle, /which is in the public domain/);
-  assert.ok(read('LICENSE').includes('GeoNames city data (cities.js)'));
-  assert.ok(read('LICENSE').includes("Kartverket's Sentralt stedsnavnregister"));
+  // The third-party notices are in NOTICE; LICENSE holds only the MIT text, so that GitHub detects it.
+  assert.ok(read('NOTICE').includes('GeoNames city data (cities.js)'));
+  assert.ok(read('NOTICE').includes("Kartverket's Sentralt stedsnavnregister"));
+  assert.ok(!read('LICENSE').includes('Third-Party Notices'));
   // The release notes exist for this code, and the Zapstore release text is the same file.
   const notes = read('fastlane/metadata/android/en-US/changelogs/20100.txt');
   assert.ok(notes.length < 500, `${notes.length} characters`);

@@ -1064,7 +1064,9 @@ val verifyWebAssetsCommitted = tasks.register<VerifyWebAssetsCommitted>("verifyW
 // Licences. What only the app adds lives outside assets/web/, under assets/licences/: the
 // Apache-2.0 text for the AndroidX and Kotlin libraries, the Inter typeface's OFL text (the web
 // repository carries the fonts without their licence text; android/licences/ supplies it), the
-// app's own MIT licence copied from LICENSE at build time, and THIRD-PARTY.txt, which lists them.
+// app's own MIT licence copied from LICENSE at build time, the repository's third-party notices
+// copied from NOTICE at build time (NOTICE.txt; they left LICENSE so that GitHub detects the MIT
+// licence), and THIRD-PARTY.txt, which lists them.
 // The list of bundled libraries is taken from what the release build actually resolves, and the
 // build fails on a library whose licence is not accounted for.
 object Licences {
@@ -1084,6 +1086,10 @@ abstract class PrepareLicenceAssets : DefaultTask() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val appLicence: RegularFileProperty
 
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val notice: RegularFileProperty
+
     @get:Input
     abstract val modules: ListProperty<String>
 
@@ -1094,10 +1100,11 @@ abstract class PrepareLicenceAssets : DefaultTask() {
 val licenceAssetsOutDir = layout.buildDirectory.dir("generated/licenceAssets")
 
 val prepareLicenceAssets = tasks.register<PrepareLicenceAssets>("prepareLicenceAssets") {
-    description = "Puts the app's own and the bundled libraries' and typeface's licence texts into assets/licences/."
+    description = "Puts the app's own and the bundled libraries' and typeface's licence texts, and NOTICE, into assets/licences/."
     group = "build"
     texts.from(rootProject.fileTree("licences"))
     appLicence.set(webRootDir.resolve("LICENSE"))
+    notice.set(webRootDir.resolve("NOTICE"))
     outputDir.set(licenceAssetsOutDir)
     doLast {
         val out = outputDir.get().asFile.resolve("licences")
@@ -1106,6 +1113,7 @@ val prepareLicenceAssets = tasks.register<PrepareLicenceAssets>("prepareLicenceA
         texts.files.sortedBy { it.name }.forEach { it.copyTo(out.resolve(it.name)) }
         require(out.resolve("Inter-OFL-1.1.txt").isFile) { "android/licences/Inter-OFL-1.1.txt is missing" }
         appLicence.get().asFile.copyTo(out.resolve("EclipseTracker-MIT.txt"))
+        notice.get().asFile.copyTo(out.resolve("NOTICE.txt"))
         val mods = modules.get()
         val unknown = mods.filter { !Licences.isApache(it.substringBefore(':')) }
         if (unknown.isNotEmpty()) {
@@ -1127,7 +1135,7 @@ val prepareLicenceAssets = tasks.register<PrepareLicenceAssets>("prepareLicenceA
                 append("and Jean Meeus), and the shared city catalogue (assets/web/cities.js, city data from\n")
                 append("GeoNames and from Kartverket's Sentralt stedsnavnregister), under the Creative Commons\n")
                 append("Attribution 4.0 licence (CC BY 4.0), credited in the page's footer and in\n")
-                append("EclipseTracker-MIT.txt.\n\n")
+                append("NOTICE.txt.\n\n")
                 append("The Android app's release build depends on the libraries below, all licensed under the\n")
                 append("Apache License, Version 2.0, full text in Apache-2.0.txt. R8 leaves out the parts the app\n")
                 append("does not use, so some of them add no code at all.\n\n")
